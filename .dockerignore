@@ -1,0 +1,9 @@
+.git
+build
+downloads
+extracted
+*.o
+*.so
+*.dylib
+*.a
+.DS_Store
