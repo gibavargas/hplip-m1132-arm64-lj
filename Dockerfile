@@ -11,4 +11,6 @@ RUN apt-get update \
 
 WORKDIR /work
 COPY . /work
-RUN make clean all test
+RUN sh -n scripts/install-m1132.sh \
+    && sh -n scripts/setup-cups-m1132.sh \
+    && make clean all test

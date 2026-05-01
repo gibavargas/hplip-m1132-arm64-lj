@@ -55,6 +55,25 @@ Those functions implement device I/O over `hpmud_read_channel` and
 `bb_marvell-arm64.so`; this repository's install script extracts it locally
 after explicit HP license acceptance instead of redistributing it.
 
+## HPLIP Plug-in State
+
+HPLIP does not only check for files on disk. `common/utils.c` calls
+`validate_plugin_version()` before loading print, scan, or fax plug-in
+libraries. That function compares `/etc/hp/hplip.conf` `[hplip] version` with
+`/var/lib/hp/hplip.state` `[plugin] version`.
+
+The install flow therefore writes:
+
+```ini
+[plugin]
+installed=1
+eula=1
+version=<installed HPLIP version>
+```
+
+Without this state file, CUPS/SANE can fail as if the plug-in were missing even
+when `lj.so` and `bb_marvell.so` are installed in the right directories.
+
 ## Exported ABI
 
 The public ABI expected by HPLIP is:

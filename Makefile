@@ -22,7 +22,7 @@ BUILD_DIR := build
 PLUGIN := $(BUILD_DIR)/lj.so
 TEST_BIN := $(BUILD_DIR)/test_lj_plugin
 
-.PHONY: all test clean install
+.PHONY: all test clean install install-m1132 setup-cups-m1132
 
 all: $(PLUGIN)
 
@@ -44,6 +44,9 @@ install: $(PLUGIN)
 
 install-m1132: $(PLUGIN)
 	./scripts/install-m1132.sh --version "$(HPLIP_PLUGIN_VERSION)" --hplip-home "$(DESTDIR)$(HPLIP_HOME)" --accept-hp-license
+
+setup-cups-m1132:
+	./scripts/setup-cups-m1132.sh --queue M1132
 
 clean:
 	rm -rf $(BUILD_DIR)

@@ -38,10 +38,9 @@ docker rm "$container"
 ## Build on arm64 Linux
 
 ```sh
-sudo apt-get install build-essential libjbig-dev pkg-config
+sudo apt-get install cups hplip printer-driver-hpcups sane-utils build-essential libjbig-dev pkg-config curl
 make
 make test
-sudo make install PREFIX=/usr
 ```
 
 HPLIP normally looks for print plug-ins below:
@@ -54,24 +53,17 @@ Confirm your local path in `/etc/hp/hplip.conf` under `[dirs] home`.
 
 ## Install Printing And Scanning For M1132
 
-This installs the MIT `lj.so` built by this repo for printing and extracts
-HP's official ARM64 `bb_marvell.so` for scanning. You must accept HP's plug-in
-license for the scan component:
+This installs the MIT `lj.so` built by this repo for printing, extracts HP's
+official ARM64 `bb_marvell.so` for scanning, and writes the HPLIP plug-in state
+file required before HPLIP will load either plug-in. You must accept HP's
+plug-in license for the scan component:
 
 ```sh
 make
 sudo ./scripts/install-m1132.sh \
-  --version 3.23.12 \
+  --version "$(awk -F= '/^\[hplip\]/{h=1;next} /^\[/{h=0} h && /^version=/{print $2}' /etc/hp/hplip.conf)" \
   --hplip-home /usr/share/hplip \
   --accept-hp-license
-```
-
-After installing, restart CUPS and test:
-
-```sh
-sudo systemctl restart cups
-lpinfo -m | grep -i m1132
-scanimage -L
 ```
 
 Expected installed paths:
@@ -79,7 +71,37 @@ Expected installed paths:
 ```text
 /usr/share/hplip/prnt/plugins/lj.so
 /usr/share/hplip/scan/plugins/bb_marvell.so
+/var/lib/hp/hplip.state
 ```
+
+## Create The CUPS Queue
+
+Connect and power on the printer, then run:
+
+```sh
+sudo systemctl restart cups
+sudo ./scripts/setup-cups-m1132.sh --queue M1132 --default --test-page
+```
+
+The script uses `lpinfo -v` to find the HPLIP `hp:/...` device URI and
+`lpinfo -m` to find the M1132 model. If discovery fails:
+
+```sh
+/usr/lib/cups/backend/hp
+hp-probe -busb
+hp-makeuri BUS:DEVICE
+sudo ./scripts/setup-cups-m1132.sh --device-uri 'hp:/usb/HP_LaserJet_Professional_M1132_MFP?serial=SERIAL'
+```
+
+## Verify Printing And Scanning
+
+```sh
+lpstat -p M1132 -l
+lp -d M1132 /usr/share/cups/data/testprint
+scanimage -L
+```
+
+For a fuller checklist, see [docs/cups-m1132-runbook.md](docs/cups-m1132-runbook.md).
 
 ## Analyze the official plug-in
 
