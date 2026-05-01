@@ -1,7 +1,10 @@
 CC ?= cc
 PKG_CONFIG ?= pkg-config
 PREFIX ?= /usr/local
-LIBDIR ?= $(PREFIX)/share/hplip/prnt/plugins
+HPLIP_HOME ?= $(PREFIX)/share/hplip
+PRINT_PLUGIN_DIR ?= $(HPLIP_HOME)/prnt/plugins
+SCAN_PLUGIN_DIR ?= $(HPLIP_HOME)/scan/plugins
+HPLIP_PLUGIN_VERSION ?= 3.23.12
 
 CFLAGS ?= -O2 -g
 CFLAGS += -fPIC -Wall -Wextra -Werror
@@ -36,8 +39,11 @@ test: $(TEST_BIN)
 	$(TEST_BIN) $(PLUGIN)
 
 install: $(PLUGIN)
-	install -d "$(DESTDIR)$(LIBDIR)"
-	install -m 0755 "$(PLUGIN)" "$(DESTDIR)$(LIBDIR)/lj.so"
+	install -d "$(DESTDIR)$(PRINT_PLUGIN_DIR)"
+	install -m 0755 "$(PLUGIN)" "$(DESTDIR)$(PRINT_PLUGIN_DIR)/lj.so"
+
+install-m1132: $(PLUGIN)
+	./scripts/install-m1132.sh --version "$(HPLIP_PLUGIN_VERSION)" --hplip-home "$(DESTDIR)$(HPLIP_HOME)" --accept-hp-license
 
 clean:
 	rm -rf $(BUILD_DIR)

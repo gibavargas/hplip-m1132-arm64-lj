@@ -15,6 +15,7 @@ HPLIP 3.23.12 identifies the HP LaserJet Professional M1132 MFP as:
 - family class: `LJ-Class4`
 - USB VID/PID: `03f0:042a`
 - firmware download: `False`
+- scan type: `8` / `HPMUD_SCANTYPE_MARVELL2`
 
 The HPLIP print paths for `LJZjsMono` call `LoadPlugin("lj.so")`, then resolve:
 
@@ -24,7 +25,35 @@ The HPLIP print paths for `LJZjsMono` call `LoadPlugin("lj.so")`, then resolve:
 The plug-in archive also contains `lj-arm64.so`, so modern official plug-ins
 already include an aarch64 binary. This repository is useful when a distro,
 packaging flow, or policy needs a locally built open replacement instead of the
-HP binary blob.
+HP print binary blob.
+
+## Scan Path
+
+The M1132 scan path uses HPLIP's SANE backend `hpaio`, which dispatches
+`scan-type=8` to `scan/sane/marvell.c`. That backend opens the
+`HP-MARVELL-SCAN` hpmud channel and loads:
+
+```text
+scan/plugins/bb_marvell.so
+```
+
+The expected exported functions are:
+
+```text
+bb_open
+bb_close
+bb_get_parameters
+bb_is_paper_in_adf
+bb_start_scan
+bb_get_image_data
+bb_end_page
+bb_end_scan
+```
+
+Those functions implement device I/O over `hpmud_read_channel` and
+`hpmud_write_channel`. The official plug-in archive contains
+`bb_marvell-arm64.so`; this repository's install script extracts it locally
+after explicit HP license acceptance instead of redistributing it.
 
 ## Exported ABI
 

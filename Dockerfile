@@ -5,6 +5,7 @@ RUN apt-get update \
         build-essential \
         file \
         libjbig-dev \
+        curl \
         pkg-config \
     && rm -rf /var/lib/apt/lists/*
 
